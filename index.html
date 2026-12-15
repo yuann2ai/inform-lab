@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>정보 가치 조합기</title>
-<meta name="claude:search" content="정보의 가치를 참일 가능성, 새로움, 목적·행동에 미치는 영향, 때, 화자의 전달, 청자의 역량의 여섯 항목으로 나눠, 각 항목의 빽빽한 목록에서 하나씩 골라 조합하는 도구입니다. 슬롯머신처럼 무작위로 돌리거나 직접 골라서 가중 기하평균 점수를 보고, 항목별 가중치와 목록을 직접 고칠 수 있습니다. 형태 분석법(츠비키 상자) 같은 아이디어 조합표입니다. 재료를 섞으면 묻힌 발견, 가짜뉴스, 무시당한 경고, 놓친 기회 같은 결과물의 이름이 나오고, 메뉴판에서 결과물별 레시피를 볼 수 있습니다. 조합마다 점수가 가장 닮은 실제 역사 사례(멘델, 제멜바이스, 타이타닉 등)를 보여 주고, 그 조합에 맞는 예시를 만들어 달라고 할 수도 있습니다.">
+<meta name="claude:search" content="정보의 가치를 참일 가능성, 새로움, 목적·행동에 미치는 영향, 때, 화자의 전달, 청자의 역량의 여섯 항목으로 나눠, 각 항목의 빽빽한 목록에서 하나씩 골라 조합하는 도구입니다. 슬롯머신처럼 무작위로 돌리거나 직접 골라서 가중 기하평균 점수를 보고, 항목별 가중치와 목록을 직접 고칠 수 있습니다. 형태 분석법(츠비키 상자) 같은 아이디어 조합표입니다. 재료를 섞으면 묻힌 발견, 가짜뉴스, 무시당한 경고, 놓친 기회 같은 결과물의 이름이 나오고, 메뉴판에서 결과물별 레시피를 볼 수 있습니다. 누가 돈을 내는지, 따라 하기 어려운지, 병목이 계속 남는지의 수익화 조건을 더해, 정보 앱 아이디어의 사업성도 따져 봅니다. 조합마다 점수가 가장 닮은 실제 역사 사례(멘델, 제멜바이스, 타이타닉 등)를 보여 주고, 그 조합에 맞는 예시를 만들어 달라고 할 수도 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@800&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -122,6 +122,29 @@ td.s{font-weight:800;font-family:"Gothic A1",sans-serif;font-size:18px;width:3.5
 .dc .ex{color:var(--mute);font-size:13px}
 .any{font-size:12px;color:var(--mute)}
 td.dn{font-weight:600;white-space:nowrap}
+
+.nav{display:flex;gap:8px;margin-top:18px;padding-bottom:2px}
+.nav a{flex:none;color:#fff;border:1px solid rgba(255,255,255,.45);padding:8px 14px;border-radius:999px;text-decoration:none;font-size:14px}
+.nav a:hover{background:rgba(255,255,255,.14)}
+#money{background:var(--card)}
+#money .reel{background:var(--bg)}
+.mon{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:14px;align-items:start}
+.mres{background:var(--top);color:#fff;border-radius:12px;padding:18px;display:grid;gap:10px}
+.mrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mrow small{display:block;font-size:13px;color:#dfe3ff}
+.mrow strong{font:800 clamp(30px,3.6vw,42px)/1 "Gothic A1",sans-serif}
+.mrow div:last-child strong{color:var(--hi)}
+.mres p{margin:0;font-size:15px}
+.mres #mv{font-weight:600;font-size:17px}
+#rm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.nums{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mute)}
+.nums b{color:var(--ink);font-family:"Gothic A1",sans-serif;font-size:17px}
+.nums .tot b{color:var(--c2)}
+.neck{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.neck span{padding:1px 8px;border-radius:999px;background:var(--line)}
+.neck .k{background:var(--c4);color:#fff}
+@media(max-width:1100px){.mon{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){#rm{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:980px){#reels .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){#top .grid,.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){#reels .grid{grid-template-columns:minmax(0,1fr)}.list{max-height:260px}}
@@ -138,6 +161,7 @@ td.dn{font-weight:600;white-space:nowrap}
    <h1>정보 가치 조합기</h1>
    <p class="formula"><span>참일 가능성<b id="e-t"></b></span>×<span>새로움<b id="e-n"></b></span>×<span>목적·행동 영향<b id="e-a"></b></span>×<span>때<b id="e-m"></b></span>×<span>화자 전달<b id="e-s"></b></span>×<span>청자 역량<b id="e-l"></b></span></p>
    <p class="lede">여섯 항목의 목록에서 하나씩 골라 조합합니다. 앞의 넷은 정보 자체의 잠재 가치, 뒤의 둘은 그 가치가 실제로 닿는지를 정합니다. 재료를 섞으면 무엇이 되는지, 즉 결과물의 이름이 먼저 나옵니다. 돌리면 잠그지 않은 칸이 무작위로 바뀌고, 점수는 가중치를 지수로 쓴 가중 기하평균입니다. 그래서 한 항목이라도 0에 가까우면 전체가 무너집니다.</p>
+   <nav class="nav scroll" aria-label="섹션"><a href="#cases">닮은 사례</a><a href="#menu">결과물 메뉴판</a><a href="#reels">재료 목록</a><a href="#money">수익화 조건</a><a href="#ideas">앱 아이디어</a><a href="#rank">순위</a></nav>
   </div>
   <div class="res" aria-live="polite">
    <div class="dish"><small>이 재료로 만들어지는 것</small><strong id="dn"></strong><p id="dd"></p><p class="alt" id="da"></p></div>
@@ -189,6 +213,32 @@ td.dn{font-weight:600;white-space:nowrap}
  </div>
 </section>
 
+
+<section id="money" class="band">
+ <div class="wrap">
+  <h2>수익화 조건</h2>
+  <p class="note" style="margin:0 0 14px">병목을 풀면 가치가 생기지만, 돈이 되려면 세 가지가 더 맞아야 합니다. 누가 돈을 내는지, 따라 하기 어려운지, 병목이 계속 남는지입니다. 위에서 고른 정보 조합에 이 셋을 더해 종합 점수를 봅니다.</p>
+  <div class="mon">
+   <div class="mres" aria-live="polite">
+    <div class="mrow"><div><small>정보 가치</small><strong id="mi">0</strong></div><div><small>수익화</small><strong id="ms">0</strong></div><div><small>종합</small><strong id="mt2">0</strong></div></div>
+    <p id="mv"></p>
+    <p id="mn"></p>
+    <p id="mw"></p>
+    <div class="acts"><button class="btn spin" id="spinm">수익 조건 돌리기</button></div>
+   </div>
+   <div id="rm"></div>
+  </div>
+ </div>
+</section>
+
+<section id="ideas" class="band">
+ <div class="wrap">
+  <h2>앱 아이디어 보드</h2>
+  <p class="note" style="margin:0 0 14px">이미 공개돼 있지만 놓치기 쉽고, 사람마다 관련된 부분이 다른 정보에서 뽑은 아이디어입니다. 종합 점수 순으로 정렬되며 지금의 가중치를 반영합니다. 점수는 대화에서 나온 기준으로 매긴 추정값이고 시장 조사를 거친 값이 아닙니다. 카드를 누르면 아홉 항목을 조합기에 채웁니다.</p>
+  <div class="mg" id="ig"></div>
+ </div>
+</section>
+
 <section id="rank" class="band">
  <div class="wrap two">
   <div>
@@ -214,13 +264,21 @@ const F=[
  {k:'s',n:'화자의 전달',s:'전달',c:'var(--c5)'},
  {k:'l',n:'청자의 역량',s:'역량',c:'var(--c6)'}
 ];
+const M=[
+ {k:'p',n:'누가 돈을 내는가',s:'지불자',c:'#c2410c'},
+ {k:'h',n:'따라 하기 어려운가',s:'해자',c:'#334155'},
+ {k:'d',n:'병목이 계속 남는가',s:'지속성',c:'#0e7490'}
+];
 const D={
  t:[['직접 측정·관찰한 데이터',1],['재현 실험으로 반복 확인됨',.97],['원자료·원문 직접 확인',.95],['여러 독립 출처가 교차 확인',.9],['전문가 다수의 합의',.9],['동료 검토를 거친 논문',.88],['공식 기관 발표',.85],['전체 영상·전문 확인',.85],['신뢰하는 언론의 보도',.72],['직접 겪은 지인의 증언',.65],['단일 연구 결과',.58],['논리는 맞지만 미검증',.55],['이해관계자가 낸 자료',.5],['전문가 한 명의 의견',.5],['요약·재인용된 기사',.45],['출처 없는 AI 답변',.4],['출처 불명의 통계',.35],['짧게 편집된 영상',.3],['익명 커뮤니티 글',.25],['감정을 자극하는 제목',.25],['여러 번 들어 익숙할 뿐',.2],['"아는 사람이 그러던데"',.2],['단톡방 지라시',.15],['이미 반박된 주장',.05]],
  n:[['세계 최초의 발견',1],['완전히 새로운 발명',1],['질문 자체를 바꾸는 관점',.95],['상식을 뒤집는 반례',.9],['처음 듣는 사실',.85],['다른 분야와의 새로운 연결',.85],['알던 것의 숨은 원인',.75],['알던 것을 새 맥락에 적용',.7],['잊힌 옛 지식의 재발견',.65],['막연히 알던 것의 구체적 수치',.6],['다른 사람의 낯선 경험',.6],['예외 사례 하나',.5],['알던 것의 최신 업데이트',.5],['흩어진 정보를 정리한 요약',.45],['같은 내용의 더 쉬운 설명',.4],['다른 표현으로 반복',.2],['이미 아는 내용 재확인',.15],['어제 본 뉴스 재탕',.1],['누구나 아는 상식',.05]],
  a:[['생명·안전',1],['건강',.95],['생계·직업',.85],['큰 돈이 걸린 결정',.85],['가족',.85],['진로·인생 방향',.85],['법적 권리·의무',.8],['지금 하는 일의 결정',.75],['인간관계',.65],['공부·배움',.6],['공동체·사회',.6],['일상 소비',.45],['취미',.35],['대화 소재',.3],['막연한 호기심',.25],['언젠가 쓸지도 모름',.2],['남의 일',.1],['내가 바꿀 수 없는 일',.05]],
  m:[['결정하기 직전',1],['위험이 닥치기 전',1],['지금 당장 필요',.95],['남들이 알기 직전',.9],['세상이 받아들일 준비가 된 순간',.9],['한발 앞서 (가장 앞서되 받아들일 만한)',.85],['곧 필요해짐',.75],['배울 여유가 있을 때',.7],['언젠가 필요',.5],['시대를 한참 앞섬',.3],['받아들일 사람이 아직 없음',.25],['결정한 직후',.2],['이미 모두가 앎',.2],['위기가 지나간 뒤',.1],['너무 늦음',.05]],
  s:[['듣는 사람의 필요에서 출발함',1],['직접 해결하는 장면을 보여 줌',.95],['근거와 "왜"를 함께 설명',.95],['구체적인 사례로 보여 줌',.9],['신뢰받는 사람이 전함',.85],['상대의 언어로 쉽게 풀어 냄',.85],['이야기로 들려줌',.8],['맞는 자리·채널에 내놓음',.75],['한 장의 그림으로 요약',.75],['감정과 논리의 균형',.75],['데이터만 나열',.5],['너무 길고 산만함',.35],['전문 용어투성이',.35],['근거 없이 결론만',.3],['엉뚱한 곳에 실림',.25],['가르치려 드는 말투',.25],['듣는 사람을 비난함',.1],['아예 전하지 않음',.05]],
- l:[['그 분야의 깊은 배경 지식',1],['준비된 마음',.95],['원문을 찾아보는 습관',.9],['출처부터 검색하는 습관',.9],['실행할 능력과 자원',.85],['열린 태도',.85],['좋은 질문을 던질 줄 앎',.85],['내용과 말솜씨를 구분함',.8],['기초 지식은 있음',.65],['관심은 있으나 경험 없음',.55],['바쁘고 지쳐 있음',.4],['처음 접하는 분야',.4],['창피할까 봐 묻지 못함',.35],['화가 나 있음',.25],['확증 편향이 강함',.2],['나이·처지를 핑계로 닫음',.15],['"나만 아니면 돼"',.1],['아예 듣지 않음',.05]]
+ l:[['그 분야의 깊은 배경 지식',1],['준비된 마음',.95],['원문을 찾아보는 습관',.9],['출처부터 검색하는 습관',.9],['실행할 능력과 자원',.85],['열린 태도',.85],['좋은 질문을 던질 줄 앎',.85],['내용과 말솜씨를 구분함',.8],['기초 지식은 있음',.65],['관심은 있으나 경험 없음',.55],['바쁘고 지쳐 있음',.4],['처음 접하는 분야',.4],['창피할까 봐 묻지 못함',.35],['화가 나 있음',.25],['확증 편향이 강함',.2],['나이·처지를 핑계로 닫음',.15],['"나만 아니면 돼"',.1],['아예 듣지 않음',.05]],
+ p:[['절실한 사용자가 직접 낸다',1],['이득 보는 판매자가 수수료를 낸다',.9],['기업이 B2B로 낸다',.85],['아낀 시간만큼 구독료를 낸다',.8],['가족이 대신 낸다',.75],['거래가 일어날 때만 소액을 낸다',.7],['데이터가 필요한 쪽이 낸다',.6],['광고주가 낸다',.55],['정부·공공기관이 낸다',.5],['쓰긴 하지만 무료를 기대한다',.3],['후원으로 버틴다',.25],['아무도 이득을 돈으로 느끼지 못한다',.1]],
+ h:[['쌓일수록 좋아지는 독점 데이터',1],['쓰는 사람이 늘수록 좋아지는 네트워크',.95],['규제 인허가',.85],['깊은 연동·제휴',.8],['매일 쓰는 습관',.75],['브랜드 신뢰',.7],['분야 전문성',.6],['먼저 시작했다는 것뿐',.35],['크롤링 하나로 끝나는 기술',.2],['누구나 하루 만에 따라 함',.05]],
+ d:[['구조적으로 사라지지 않는 병목',1],['여러 곳에 흩어진 정보',.9],['공급자가 스스로 풀 동기가 없음',.85],['규제·관행 때문에 남아 있음',.75],['공급자가 느리게 개선 중',.5],['기술이 발전하면 줄어듦',.4],['플랫폼이 언제든 기능을 넣을 수 있음',.2],['이미 플랫폼이 무료로 제공함',.05]]
 };
 const P=[
  {id:'mine',n:'내 순위 (참 > 새로움 > 때 > 영향)',w:{t:4,n:3,a:1,m:2,s:2,l:2}},
@@ -231,11 +289,12 @@ const P=[
 ];
 const KEY='ivc1';
 const clone=o=>JSON.parse(JSON.stringify(o));
-const fresh=()=>({lists:clone(D),w:{...P[0].w},pick:{t:0,n:0,a:0,m:0,s:0,l:0},lock:{},saved:[],rank:[]});
+const fresh=()=>({lists:clone(D),w:{...P[0].w},pick:{t:0,n:0,a:0,m:0,s:0,l:0,p:0,h:0,d:0},lock:{},saved:[],rank:[]});
 let st;
 try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!st||!st.lists)st=fresh();
 for(const f of F){if(!st.lists[f.k])st.lists[f.k]=clone(D[f.k]);if(st.w[f.k]==null)st.w[f.k]=P[0].w[f.k];if(st.pick[f.k]==null)st.pick[f.k]=0;for(const x of st.saved)if(x.p[f.k]==null)x.p[f.k]=0;if(st.rank.some(p=>p[f.k]==null))st.rank=[]}
+for(const m of M){if(!st.lists[m.k])st.lists[m.k]=clone(D[m.k]);if(st.pick[m.k]==null)st.pick[m.k]=0}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -255,14 +314,16 @@ function drawPre(){
  $('pre').innerHTML=P.map(p=>`<button data-p="${p.id}" class="${F.every(f=>st.w[f.k]==p.w[f.k])?'on':''}">${esc(p.n)}</button>`).join('');
 }
 function drawReels(){
- $('rg').innerHTML=F.map(f=>`<section class="reel" style="--c:${f.c}">
+ const rl=(f,wt)=>`<section class="reel" style="--c:${f.c}">
   <div class="rh">
    <h3><span>${esc(f.n)}</span><button class="lock" data-lock="${f.k}" aria-pressed="${!!st.lock[f.k]}">${st.lock[f.k]?'잠김':'잠금'}</button></h3>
-   <label class="wt" for="w-${f.k}">가중치 <input type="range" id="w-${f.k}" data-w="${f.k}" min="0" max="5" step="1" value="${st.w[f.k]}"><b id="wv-${f.k}">${st.w[f.k]}</b></label>
+   ${wt?`<label class="wt" for="w-${f.k}">가중치 <input type="range" id="w-${f.k}" data-w="${f.k}" min="0" max="5" step="1" value="${st.w[f.k]}"><b id="wv-${f.k}">${st.w[f.k]}</b></label>`:''}
   </div>
   <ul class="list" id="l-${f.k}">${st.lists[f.k].map((x,i)=>`<li><button class="it" data-k="${f.k}" data-i="${i}" aria-pressed="${st.pick[f.k]==i}"><span>${esc(x[0])}</span><span class="bar"><i style="width:${x[1]*100}%"></i></span></button><button class="del" data-dk="${f.k}" data-di="${i}" aria-label="${esc(x[0])} 삭제">×</button></li>`).join('')}</ul>
   <form class="add" data-add="${f.k}"><input id="in-${f.k}" placeholder="항목 추가" aria-label="${esc(f.s)} 항목 추가"><select id="sc-${f.k}" aria-label="점수">${[1,.9,.8,.7,.6,.5,.4,.3,.2,.1,.05].map(v=>`<option value="${v}" ${v==.5?'selected':''}>${v}</option>`).join('')}</select><button>추가</button></form>
- </section>`).join('');
+ </section>`;
+ $('rg').innerHTML=F.map(f=>rl(f,1)).join('');
+ $('rm').innerHTML=M.map(f=>rl(f,0)).join('');
  $('cnt').textContent='가능한 조합 '+F.reduce((a,f)=>a*st.lists[f.k].length,1).toLocaleString('ko-KR')+'가지';
 }
 function drawRes(){
@@ -275,9 +336,11 @@ function drawRes(){
  for(const b of document.querySelectorAll('.it'))b.setAttribute('aria-pressed',st.pick[b.dataset.k]==b.dataset.i);
  if($('cg'))drawCases();
  if($('dn'))drawDish();
+ if($('ms'))drawMoney();
+ if($('ig'))drawIdeas();
 }
 function showPicked(){
- for(const f of F){const ul=$('l-'+f.k),b=ul.querySelector(`[data-i="${st.pick[f.k]}"]`);if(b){const li=b.parentElement;ul.scrollTop=li.offsetTop-ul.offsetTop-ul.clientHeight/2+li.clientHeight/2}}
+ for(const f of [...F,...M]){const ul=$('l-'+f.k),b=ul.querySelector(`[data-i="${st.pick[f.k]}"]`);if(b){const li=b.parentElement;ul.scrollTop=li.offsetTop-ul.offsetTop-ul.clientHeight/2+li.clientHeight/2}}
 }
 function randPick(base){const p={...base};for(const f of F)if(!st.lock[f.k])p[f.k]=rnd(st.lists[f.k].length);return p}
 function spin(){
@@ -395,6 +458,41 @@ function loadDish(i){
  drawRes();showPicked();keep();$('top').scrollIntoView({behavior:reduce?'auto':'smooth'});
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dish]');if(b)loadDish(+b.dataset.dish)});
+
+const I=[
+ {n:'병원 진료 취소표 알림',d:'대학병원 진료 예약에 취소분이 나오면 내 진료과·날짜 조건에 맞춰 바로 알려 준다.',k:'때',v:[.95,.8,.95,1,.85,.85],m:[1,.6,.5],r:'병원 예약 시스템을 허락 없이 수집하면 약관·법적 문제가 될 수 있고, 병원이 자체 대기 알림을 넣으면 병목이 사라진다.'},
+ {n:'내 물건 리콜 알림',d:'갖고 있는 차·가전·유아용품을 등록해 두면, 리콜이나 안전 경고가 나올 때 알려 준다.',k:'나',v:[1,.85,1,.95,.8,.6],m:[.55,.7,.9],r:'필요는 크지만 사용자는 돈을 잘 안 낸다. 보험사나 제조사가 돈을 낼 이유를 찾아야 한다.'},
+ {n:'제도 변경 번역기',d:'세금·연금·임대차 제도가 바뀔 때, 내 상황에 무슨 영향이 있는지 쉬운 말로 알려 준다.',k:'전달',v:[.9,.8,.9,.85,.95,.6],m:[.7,.6,.9],r:'해석이 틀리면 책임 문제가 생긴다. 전문가 검수와, 필요할 때 전문가에게 연결하는 구조가 필요하다.'},
+ {n:'공매·경매 맞춤 알림',d:'공매·경매 물건 중 내 지역과 가격 조건에 맞는 것이 나오면 알려 준다.',k:'때',v:[1,.8,.9,.95,.7,.7],m:[.9,.5,.5],r:'투자자는 돈을 내지만, 이미 유료 경매 정보 서비스가 많아 경쟁이 심하다.'},
+ {n:'내 약 안전성 알림',d:'복용 중인 약에 새 안전성 정보나 회수 소식이 나오면 쉬운 말로 알려 준다.',k:'나',v:[1,.8,1,.9,.8,.5],m:[.6,.65,.85],r:'건강 정보라 개인정보 규제가 엄격하고, 의료 조언처럼 보이지 않게 조심해야 한다.'},
+ {n:'부모님 AI 도우미',d:'부모님이 사진을 찍어 물어보면 쉽게 풀어 주고, 구독료는 자녀가 낸다.',k:'청자 역량',v:[.8,.6,.85,.9,.9,.4],m:[.75,.6,.4],r:'AI 앱 자체가 점점 쉬워지면 따로 쓸 이유가 줄어든다.'},
+ {n:'맞춤 지원금·청약 알림',d:'나이·소득·지역 조건을 넣어 두면 받을 수 있는 지원금과 청약 공고를 알려 준다.',k:'나',v:[.95,.8,.85,.9,.75,.5],m:[.4,.5,.2],r:'사용자는 무료를 기대하고, 공공기관이 직접 맞춤 안내를 늘리고 있어 병목이 줄어드는 중이다.'},
+ {n:'출처 추적기',d:'단톡방에 도는 글의 원래 출처와 팩트체크 결과를 찾아 준다.',k:'참',v:[.85,.6,.6,.9,.7,.4],m:[.3,.4,.9],r:'필요는 크지만 개인은 돈을 안 낸다. 언론사·기업 대상 B2B가 더 현실적이다.'},
+ {n:'공연·스포츠 취소표 알림',d:'매진된 공연이나 경기에 취소표가 나오면 바로 알려 준다.',k:'때',v:[.9,.7,.5,1,.8,.85],m:[.85,.2,.3],r:'예매처 약관 위반과 매크로 규제 위험이 크고, 누구나 쉽게 따라 할 수 있다.'},
+ {n:'중고 매물 키워드 알림',d:'중고 거래 앱에 원하는 물건이 올라오면 알려 준다.',k:'때',v:[.9,.7,.6,.95,.8,.8],m:[.3,.2,.05],r:'플랫폼이 이미 키워드 알림을 무료로 제공해서 풀 병목이 남아 있지 않다. 지속성에서 실패하는 예다.'}
+];
+const gm=a=>Math.exp(a.reduce((x,v)=>x+Math.log(Math.max(v,.01)),0)/a.length);
+const vs=v=>{let sw=0,sl=0;F.forEach((f,j)=>{const w=+st.w[f.k];sw+=w;sl+=w*Math.log(Math.max(v[j],.01))});return Math.round((sw?Math.exp(sl/sw):gm(v))*100)};
+const mverdict=s=>s>=80?'돈이 되는 병목':s>=60?'해 볼 만한 사업':s>=40?'수익 구조를 더 고민해야 함':s>=20?'가치는 있어도 돈은 어려움':'취미 프로젝트';
+function drawMoney(){
+ const info=score(st.pick),mv=M.map(m=>item(m.k,st.pick[m.k])[1]),ms=Math.round(gm(mv)*100),tot=Math.round(Math.sqrt(info*ms));
+ $('mi').textContent=info;$('ms').textContent=ms;$('mt2').textContent=tot;$('mv').textContent=mverdict(ms);
+ let lo=null;for(const f of F){if(+st.w[f.k]===0)continue;const v=item(f.k,st.pick[f.k])[1];if(!lo||v<lo.v)lo={f,v}}
+ $('mn').textContent=lo?`이 정보의 병목: ${lo.f.s} (${lo.v}). 이걸 풀어 주는 곳이 사업 기회입니다.`:'';
+ let wm=0;mv.forEach((v,j)=>{if(v<mv[wm])wm=j});
+ $('mw').textContent=mv[wm]<.5?`가장 약한 수익 조건: ${M[wm].s} (${mv[wm]})`:'세 조건 모두 버틸 만합니다.';
+}
+function drawIdeas(){
+ const r=I.map((x,i)=>{const a=vs(x.v),b=Math.round(gm(x.m)*100);return{x,i,a,b,t:Math.round(Math.sqrt(a*b))}}).sort((p,q)=>q.t-p.t);
+ $('ig').innerHTML=r.map(({x,i,a,b,t})=>{const dn=K[dishes(Object.fromEntries(F.map((f,j)=>[f.k,near(f.k,x.v[j])])))[0].i].n;return `<button class="dc" data-idea="${i}"><div class="neck"><span class="k">병목: ${esc(x.k)}</span><span>${esc(dn)}</span></div><h3>${esc(x.n)}</h3><p>${esc(x.d)}</p><div class="nums"><span>정보 <b>${a}</b></span><span>수익화 <b>${b}</b></span><span class="tot">종합 <b>${t}</b></span></div><div class="mini">${M.map((m,j)=>`<span>${esc(m.s)}</span><span class="tr"><i style="width:${x.m[j]*100}%;background:${m.c}"></i></span><span>${x.m[j]}</span>`).join('')}</div><p class="ex">위험: ${esc(x.r)}</p></button>`}).join('');
+}
+function near(k,v){let b=0,bd=9;st.lists[k].forEach((x,n)=>{const d=Math.abs(x[1]-v);if(d<bd){bd=d;b=n}});return b}
+function loadIdea(i){
+ const x=I[i];F.forEach((f,j)=>st.pick[f.k]=near(f.k,x.v[j]));M.forEach((m,j)=>st.pick[m.k]=near(m.k,x.m[j]));
+ drawRes();showPicked();keep();$('money').scrollIntoView({behavior:reduce?'auto':'smooth'});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-idea]');if(b)loadIdea(+b.dataset.idea)});
+$('spinm').onclick=()=>{for(const m of M)if(!st.lock[m.k])st.pick[m.k]=rnd(st.lists[m.k].length);drawRes();showPicked();keep()};
 function all(){drawMenu();drawPre();drawReels();drawRes();drawRank();drawSaved();showPicked()}
 
 $('spin').onclick=spin;
@@ -410,6 +508,7 @@ $('rg').onclick=e=>{
   const fix=p=>{if(p[k]>i)p[k]--;else if(p[k]==i)p[k]=0};fix(st.pick);st.rank.forEach(fix);st.saved.forEach(x=>fix(x.p));all();keep()}
 };
 $('rg').onsubmit=e=>{e.preventDefault();const k=e.target.dataset.add,v=$('in-'+k).value.trim();if(!v)return;st.lists[k].push([v,+$('sc-'+k).value]);st.pick[k]=st.lists[k].length-1;all();keep();$('in-'+k).focus()};
+$('rm').onclick=$('rg').onclick;$('rm').onsubmit=$('rg').onsubmit;
 $('tb').onclick=e=>{const r=e.target.closest('[data-r]');if(!r)return;st.pick={...st.rank[+r.dataset.r]};drawRes();showPicked();keep();$('top').scrollIntoView({behavior:reduce?'auto':'smooth'})};
 $('sv').onclick=e=>{const l=e.target.closest('[data-ld]');if(l){st.pick={...st.saved[+l.dataset.ld].p};drawRes();showPicked();keep();$('top').scrollIntoView({behavior:reduce?'auto':'smooth'});return}
  const d=e.target.closest('[data-sd]');if(d){st.saved.splice(+d.dataset.sd,1);drawSaved();keep()}};
