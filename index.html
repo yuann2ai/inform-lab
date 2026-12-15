@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>정보 가치 조합기</title>
+<meta name="claude:search" content="정보의 가치를 참일 가능성, 새로움, 목적·행동에 미치는 영향, 때, 화자의 전달, 청자의 역량의 여섯 항목으로 나눠, 각 항목의 빽빽한 목록에서 하나씩 골라 조합하는 도구입니다. 슬롯머신처럼 무작위로 돌리거나 직접 골라서 가중 기하평균 점수를 보고, 항목별 가중치와 목록을 직접 고칠 수 있습니다. 형태 분석법(츠비키 상자) 같은 아이디어 조합표입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@800&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101218);--ink:light-dark(#15171c,#eceef3);--mute:light-dark(#5b606b,#a2a7b3);--line:light-dark(#e3e5ea,#2a2d36);--card:light-dark(#f5f6f8,#181b23);
+--top:#1d2bd8;--hi:#ffd23f;--c1:#1d2bd8;--c2:#e5482d;--c3:#b8860b;--c4:#0b7285;--c5:#7b3fa0;--c6:#2b8a3e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Gothic A1","IBM Plex Sans KR",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.scroll{overflow-x:auto}
+
+#top{background:var(--top);color:#fff}
+#top .grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.formula{margin:16px 0 0;font-size:17px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.formula span{background:rgba(255,255,255,.14);padding:4px 10px;border-radius:6px}
+.formula b{color:var(--hi)}
+.lede{margin:14px 0 0;max-width:60ch;color:#dfe3ff}
+.res{background:#fff;color:#15171c;border-radius:14px;padding:20px;display:grid;gap:10px}
+.score{display:flex;align-items:baseline;gap:12px}
+.score strong{font:800 clamp(56px,9vw,88px)/1 "Gothic A1",sans-serif}
+.score em{font-style:normal;font-weight:600;font-size:18px}
+.meter{height:10px;background:#e8eaf0;border-radius:5px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--top);transition:width .3s}
+.weak{font-size:15px;color:#4a4f5a}
+.combo{display:grid;gap:4px;font-size:15px;margin:0;padding:0;list-style:none}
+.combo li{display:flex;gap:8px}
+.combo li b{flex:none;width:7.2em;font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:0;font-weight:600}
+.spin{background:var(--c2);color:#fff;font-size:18px;padding:0 26px}
+.ghost{background:transparent;border:2px solid currentColor;color:inherit}
+
+#reels .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.reel{border-top:6px solid var(--c);background:var(--card);border-radius:0 0 12px 12px;display:flex;flex-direction:column}
+.rh{padding:12px 12px 8px;display:grid;gap:6px}
+.rh h3{margin:0;font-size:18px;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rh h3 small{font-size:13px;color:var(--mute);font-weight:400}
+.wt{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.wt input{flex:1;accent-color:var(--c);height:44px}
+.lock{min-height:40px;padding:0 12px;border-radius:8px;border:2px solid var(--c);background:transparent;color:var(--ink);font-size:14px;font-weight:600}
+.lock[aria-pressed=true]{background:var(--c);color:#fff}
+.list{list-style:none;margin:0;padding:0 6px;max-height:380px;overflow-y:auto;border-block:1px solid var(--line)}
+.list li{display:flex;align-items:stretch}
+.it{flex:1;text-align:left;background:transparent;border:0;color:var(--ink);padding:8px 8px;border-radius:8px;display:grid;gap:4px;min-height:44px;font-size:15px;line-height:1.35}
+.it:hover{background:color-mix(in srgb,var(--c) 10%,transparent)}
+.it[aria-pressed=true]{background:var(--c);color:#fff}
+.it .bar{height:4px;border-radius:2px;background:color-mix(in srgb,var(--c) 22%,transparent);overflow:hidden}
+.it .bar i{display:block;height:100%;background:var(--c)}
+.it[aria-pressed=true] .bar{background:rgba(255,255,255,.3)}
+.it[aria-pressed=true] .bar i{background:#fff}
+.del{flex:none;width:36px;background:transparent;border:0;color:var(--mute);font-size:20px;border-radius:8px}
+.del:hover{color:var(--c2)}
+.add{display:flex;gap:6px;padding:10px 12px 12px;flex-wrap:wrap}
+.add input{flex:1 1 120px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);color:var(--ink)}
+.add select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 6px}
+.add button{min-height:44px;border:0;border-radius:8px;background:var(--c);color:#fff;padding:0 14px;font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;margin-bottom:14px;color:var(--mute);font-size:15px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.presets button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.presets button.on{border-color:var(--ink);font-weight:600}
+
+#rank{border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mute);border-bottom:2px solid var(--line);padding:8px 6px}
+td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:top}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--card)}
+td.s{font-weight:800;font-family:"Gothic A1",sans-serif;font-size:18px;width:3.5em}
+.saved{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.saved li{background:var(--card);border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.saved li button.load{flex:1;text-align:left;background:transparent;border:0;color:var(--ink);padding:0;font-size:15px}
+.saved strong{font-family:"Gothic A1",sans-serif;font-size:18px;margin-right:6px}
+.empty{color:var(--mute);font-size:15px}
+.note{color:var(--mute);font-size:14px;margin-top:14px}
+
+@media(max-width:980px){#reels .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){#top .grid,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){#reels .grid{grid-template-columns:minmax(0,1fr)}.list{max-height:260px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header id="top" class="band">
+ <div class="wrap grid">
+  <div>
+   <h1>정보 가치 조합기</h1>
+   <p class="formula"><span>참일 가능성<b id="e-t"></b></span>×<span>새로움<b id="e-n"></b></span>×<span>목적·행동 영향<b id="e-a"></b></span>×<span>때<b id="e-m"></b></span>×<span>화자 전달<b id="e-s"></b></span>×<span>청자 역량<b id="e-l"></b></span></p>
+   <p class="lede">여섯 항목의 목록에서 하나씩 골라 조합합니다. 앞의 넷은 정보 자체의 잠재 가치, 뒤의 둘은 그 가치가 실제로 닿는지를 정합니다. 돌리면 잠그지 않은 칸이 무작위로 바뀌고, 점수는 가중치를 지수로 쓴 가중 기하평균입니다. 그래서 한 항목이라도 0에 가까우면 전체가 무너집니다.</p>
+  </div>
+  <div class="res" aria-live="polite">
+   <div class="score"><strong id="sc">0</strong><em id="vd"></em></div>
+   <div class="meter"><i id="mt"></i></div>
+   <ul class="combo" id="cb"></ul>
+   <div class="weak" id="wk"></div>
+   <div class="acts">
+    <button class="btn spin" id="spin">조합 돌리기</button>
+    <button class="btn ghost" id="save">이 조합 저장</button>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section id="reels" class="band">
+ <div class="wrap">
+  <div class="meta">
+   <div class="presets" id="pre"></div>
+   <span id="cnt"></span>
+  </div>
+  <div class="grid" id="rg"></div>
+  <p class="note">항목 옆 막대는 그 조건이 해당 항에서 받는 점수(0.05–1)입니다. 목록과 가중치는 이 브라우저에 저장됩니다. 기본 목록은 대화에서 나온 개념을 바탕으로 만든 예시입니다. <button class="btn ghost" id="reset" style="min-height:36px;padding:0 10px;font-size:14px">기본 목록으로 되돌리기</button></p>
+ </div>
+</section>
+
+<section id="rank" class="band">
+ <div class="wrap two">
+  <div>
+   <h2>무작위 20개 조합 순위</h2>
+   <div class="acts" style="margin-bottom:12px"><button class="btn spin" id="roll" style="font-size:16px">20개 새로 뽑기</button></div>
+   <div class="scroll"><table class="stack"><thead><tr><th>점수</th><th>참</th><th>새로움</th><th>영향</th><th>때</th><th>전달</th><th>역량</th></tr></thead><tbody id="tb"></tbody></table></div>
+   <p class="note">행을 누르면 위 조합기에 그 조합이 올라갑니다.</p>
+  </div>
+  <div>
+   <h2>저장한 조합</h2>
+   <ul class="saved" id="sv"></ul>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+const F=[
+ {k:'t',n:'참일 가능성',s:'참',c:'var(--c1)'},
+ {k:'n',n:'나에게 새로운 정도',s:'새로움',c:'var(--c2)'},
+ {k:'a',n:'목적·행동에 미치는 영향',s:'영향',c:'var(--c3)'},
+ {k:'m',n:'때에 맞음',s:'때',c:'var(--c4)'},
+ {k:'s',n:'화자의 전달',s:'전달',c:'var(--c5)'},
+ {k:'l',n:'청자의 역량',s:'역량',c:'var(--c6)'}
+];
+const D={
+ t:[['직접 측정·관찰한 데이터',1],['재현 실험으로 반복 확인됨',.97],['원자료·원문 직접 확인',.95],['여러 독립 출처가 교차 확인',.9],['전문가 다수의 합의',.9],['동료 검토를 거친 논문',.88],['공식 기관 발표',.85],['전체 영상·전문 확인',.85],['신뢰하는 언론의 보도',.72],['직접 겪은 지인의 증언',.65],['단일 연구 결과',.58],['논리는 맞지만 미검증',.55],['이해관계자가 낸 자료',.5],['전문가 한 명의 의견',.5],['요약·재인용된 기사',.45],['출처 없는 AI 답변',.4],['출처 불명의 통계',.35],['짧게 편집된 영상',.3],['익명 커뮤니티 글',.25],['감정을 자극하는 제목',.25],['여러 번 들어 익숙할 뿐',.2],['"아는 사람이 그러던데"',.2],['단톡방 지라시',.15],['이미 반박된 주장',.05]],
+ n:[['세계 최초의 발견',1],['완전히 새로운 발명',1],['질문 자체를 바꾸는 관점',.95],['상식을 뒤집는 반례',.9],['처음 듣는 사실',.85],['다른 분야와의 새로운 연결',.85],['알던 것의 숨은 원인',.75],['알던 것을 새 맥락에 적용',.7],['잊힌 옛 지식의 재발견',.65],['막연히 알던 것의 구체적 수치',.6],['다른 사람의 낯선 경험',.6],['예외 사례 하나',.5],['알던 것의 최신 업데이트',.5],['흩어진 정보를 정리한 요약',.45],['같은 내용의 더 쉬운 설명',.4],['다른 표현으로 반복',.2],['이미 아는 내용 재확인',.15],['어제 본 뉴스 재탕',.1],['누구나 아는 상식',.05]],
+ a:[['생명·안전',1],['건강',.95],['생계·직업',.85],['큰 돈이 걸린 결정',.85],['가족',.85],['진로·인생 방향',.85],['법적 권리·의무',.8],['지금 하는 일의 결정',.75],['인간관계',.65],['공부·배움',.6],['공동체·사회',.6],['일상 소비',.45],['취미',.35],['대화 소재',.3],['막연한 호기심',.25],['언젠가 쓸지도 모름',.2],['남의 일',.1],['내가 바꿀 수 없는 일',.05]],
+ m:[['결정하기 직전',1],['위험이 닥치기 전',1],['지금 당장 필요',.95],['남들이 알기 직전',.9],['세상이 받아들일 준비가 된 순간',.9],['한발 앞서 (가장 앞서되 받아들일 만한)',.85],['곧 필요해짐',.75],['배울 여유가 있을 때',.7],['언젠가 필요',.5],['시대를 한참 앞섬',.3],['받아들일 사람이 아직 없음',.25],['결정한 직후',.2],['이미 모두가 앎',.2],['위기가 지나간 뒤',.1],['너무 늦음',.05]],
+ s:[['듣는 사람의 필요에서 출발함',1],['직접 해결하는 장면을 보여 줌',.95],['근거와 "왜"를 함께 설명',.95],['구체적인 사례로 보여 줌',.9],['신뢰받는 사람이 전함',.85],['상대의 언어로 쉽게 풀어 냄',.85],['이야기로 들려줌',.8],['맞는 자리·채널에 내놓음',.75],['한 장의 그림으로 요약',.75],['감정과 논리의 균형',.75],['데이터만 나열',.5],['너무 길고 산만함',.35],['전문 용어투성이',.35],['근거 없이 결론만',.3],['엉뚱한 곳에 실림',.25],['가르치려 드는 말투',.25],['듣는 사람을 비난함',.1],['아예 전하지 않음',.05]],
+ l:[['그 분야의 깊은 배경 지식',1],['준비된 마음',.95],['원문을 찾아보는 습관',.9],['출처부터 검색하는 습관',.9],['실행할 능력과 자원',.85],['열린 태도',.85],['좋은 질문을 던질 줄 앎',.85],['내용과 말솜씨를 구분함',.8],['기초 지식은 있음',.65],['관심은 있으나 경험 없음',.55],['바쁘고 지쳐 있음',.4],['처음 접하는 분야',.4],['창피할까 봐 묻지 못함',.35],['화가 나 있음',.25],['확증 편향이 강함',.2],['나이·처지를 핑계로 닫음',.15],['"나만 아니면 돼"',.1],['아예 듣지 않음',.05]]
+};
+const P=[
+ {id:'mine',n:'내 순위 (참 > 새로움 > 때 > 영향)',w:{t:4,n:3,a:1,m:2,s:2,l:2}},
+ {id:'eq',n:'균등',w:{t:1,n:1,a:1,m:1,s:1,l:1}},
+ {id:'prag',n:'실용가 (영향 우선)',w:{t:2,n:1,a:4,m:3,s:2,l:3}},
+ {id:'edu',n:'교육자 (전달·역량 우선)',w:{t:2,n:1,a:2,m:1,s:4,l:4}},
+ {id:'news',n:'기자 (때 우선)',w:{t:3,n:2,a:1,m:4,s:3,l:1}}
+];
+const KEY='ivc1';
+const clone=o=>JSON.parse(JSON.stringify(o));
+const fresh=()=>({lists:clone(D),w:{...P[0].w},pick:{t:0,n:0,a:0,m:0,s:0,l:0},lock:{},saved:[],rank:[]});
+let st;
+try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!st||!st.lists)st=fresh();
+for(const f of F){if(!st.lists[f.k])st.lists[f.k]=clone(D[f.k]);if(st.w[f.k]==null)st.w[f.k]=P[0].w[f.k];if(st.pick[f.k]==null)st.pick[f.k]=0;for(const x of st.saved)if(x.p[f.k]==null)x.p[f.k]=0;if(st.rank.some(p=>p[f.k]==null))st.rank=[]}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const item=(k,i)=>st.lists[k][i]||st.lists[k][0]||['(비어 있음)',.05];
+const score=p=>{
+ let sw=0,sl=0;
+ for(const f of F){const w=+st.w[f.k];sw+=w;sl+=w*Math.log(Math.max(item(f.k,p[f.k])[1],.01))}
+ if(!sw){for(const f of F)sl+=Math.log(Math.max(item(f.k,p[f.k])[1],.01));sw=F.length}
+ return Math.round(Math.exp(sl/sw)*100);
+};
+const verdict=s=>s>=80?'꼭 잡아야 할 정보':s>=60?'가치 있는 정보':s>=40?'참고할 만함':s>=20?'흘려보내도 됨':'소음';
+
+function drawPre(){
+ $('pre').innerHTML=P.map(p=>`<button data-p="${p.id}" class="${F.every(f=>st.w[f.k]==p.w[f.k])?'on':''}">${esc(p.n)}</button>`).join('');
+}
+function drawReels(){
+ $('rg').innerHTML=F.map(f=>`<section class="reel" style="--c:${f.c}">
+  <div class="rh">
+   <h3><span>${esc(f.n)}</span><button class="lock" data-lock="${f.k}" aria-pressed="${!!st.lock[f.k]}">${st.lock[f.k]?'잠김':'잠금'}</button></h3>
+   <label class="wt" for="w-${f.k}">가중치 <input type="range" id="w-${f.k}" data-w="${f.k}" min="0" max="5" step="1" value="${st.w[f.k]}"><b id="wv-${f.k}">${st.w[f.k]}</b></label>
+  </div>
+  <ul class="list" id="l-${f.k}">${st.lists[f.k].map((x,i)=>`<li><button class="it" data-k="${f.k}" data-i="${i}" aria-pressed="${st.pick[f.k]==i}"><span>${esc(x[0])}</span><span class="bar"><i style="width:${x[1]*100}%"></i></span></button><button class="del" data-dk="${f.k}" data-di="${i}" aria-label="${esc(x[0])} 삭제">×</button></li>`).join('')}</ul>
+  <form class="add" data-add="${f.k}"><input id="in-${f.k}" placeholder="항목 추가" aria-label="${esc(f.s)} 항목 추가"><select id="sc-${f.k}" aria-label="점수">${[1,.9,.8,.7,.6,.5,.4,.3,.2,.1,.05].map(v=>`<option value="${v}" ${v==.5?'selected':''}>${v}</option>`).join('')}</select><button>추가</button></form>
+ </section>`).join('');
+ $('cnt').textContent='가능한 조합 '+F.reduce((a,f)=>a*st.lists[f.k].length,1).toLocaleString('ko-KR')+'가지';
+}
+function drawRes(){
+ const s=score(st.pick);
+ $('sc').textContent=s;$('vd').textContent=verdict(s);$('mt').style.width=s+'%';
+ $('cb').innerHTML=F.map(f=>{const x=item(f.k,st.pick[f.k]);return `<li><b style="color:${f.c}">${esc(f.s)}</b><span>${esc(x[0])} · ${x[1]}</span></li>`}).join('');
+ let lo=null;for(const f of F){if(+st.w[f.k]===0)continue;const v=item(f.k,st.pick[f.k])[1];if(!lo||v<lo.v)lo={f,v}}
+ $('wk').textContent=lo&&lo.v<.5?`가장 크게 끌어내리는 항: ${lo.f.s} (${lo.v})`:'약한 고리가 없는 조합입니다.';
+ for(const f of F)$('e-'+f.k).textContent=' ^'+st.w[f.k];
+ for(const b of document.querySelectorAll('.it'))b.setAttribute('aria-pressed',st.pick[b.dataset.k]==b.dataset.i);
+}
+function showPicked(){
+ for(const f of F){const ul=$('l-'+f.k),b=ul.querySelector(`[data-i="${st.pick[f.k]}"]`);if(b){const li=b.parentElement;ul.scrollTop=li.offsetTop-ul.offsetTop-ul.clientHeight/2+li.clientHeight/2}}
+}
+function randPick(base){const p={...base};for(const f of F)if(!st.lock[f.k])p[f.k]=rnd(st.lists[f.k].length);return p}
+function spin(){
+ if(reduce){st.pick=randPick(st.pick);drawRes();showPicked();keep();return}
+ let n=0;const t=setInterval(()=>{st.pick=randPick(st.pick);drawRes();showPicked();if(++n>9){clearInterval(t);keep()}},60);
+}
+function drawRank(){
+ $('tb').innerHTML=st.rank.length?st.rank.map((p,i)=>`<tr data-r="${i}"><td class="s">${score(p)}</td>${F.map(f=>`<td>${esc(item(f.k,p[f.k])[0])}</td>`).join('')}</tr>`).join(''):'<tr><td colspan="7" class="empty">아직 뽑은 조합이 없습니다.</td></tr>';
+}
+function roll(){
+ st.rank=Array.from({length:20},()=>{const p={};for(const f of F)p[f.k]=rnd(st.lists[f.k].length);return p}).sort((a,b)=>score(b)-score(a));
+ drawRank();keep();
+}
+function drawSaved(){
+ $('sv').innerHTML=st.saved.length?st.saved.map((x,i)=>`<li><button class="load" data-ld="${i}"><strong>${score(x.p)}</strong>${F.map(f=>esc(item(f.k,x.p[f.k])[0])).join(' · ')}</button><button class="del" data-sd="${i}" aria-label="저장한 조합 삭제">×</button></li>`).join(''):'<li class="empty">마음에 드는 조합을 저장해 두면 여기에 모입니다.</li>';
+}
+function all(){drawPre();drawReels();drawRes();drawRank();drawSaved();showPicked()}
+
+$('spin').onclick=spin;
+$('roll').onclick=roll;
+$('save').onclick=()=>{st.saved.unshift({p:{...st.pick}});drawSaved();keep()};
+$('reset').onclick=()=>{st=fresh();st.saved=[];all();keep()};
+$('pre').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;st.w={...P.find(p=>p.id==b.dataset.p).w};drawPre();for(const f of F){$('w-'+f.k).value=st.w[f.k];$('wv-'+f.k).textContent=st.w[f.k]}drawRes();drawRank();drawSaved();keep()};
+$('rg').oninput=e=>{const k=e.target.dataset.w;if(!k)return;st.w[k]=+e.target.value;$('wv-'+k).textContent=st.w[k];drawPre();drawRes();drawRank();drawSaved();keep()};
+$('rg').onclick=e=>{
+ const it=e.target.closest('.it');if(it){st.pick[it.dataset.k]=+it.dataset.i;drawRes();keep();return}
+ const lk=e.target.closest('[data-lock]');if(lk){const k=lk.dataset.lock;st.lock[k]=!st.lock[k];lk.setAttribute('aria-pressed',st.lock[k]);lk.textContent=st.lock[k]?'잠김':'잠금';keep();return}
+ const d=e.target.closest('[data-dk]');if(d){const k=d.dataset.dk,i=+d.dataset.di;if(st.lists[k].length<=1)return;st.lists[k].splice(i,1);
+  const fix=p=>{if(p[k]>i)p[k]--;else if(p[k]==i)p[k]=0};fix(st.pick);st.rank.forEach(fix);st.saved.forEach(x=>fix(x.p));all();keep()}
+};
+$('rg').onsubmit=e=>{e.preventDefault();const k=e.target.dataset.add,v=$('in-'+k).value.trim();if(!v)return;st.lists[k].push([v,+$('sc-'+k).value]);st.pick[k]=st.lists[k].length-1;all();keep();$('in-'+k).focus()};
+$('tb').onclick=e=>{const r=e.target.closest('[data-r]');if(!r)return;st.pick={...st.rank[+r.dataset.r]};drawRes();showPicked();keep();$('top').scrollIntoView({behavior:reduce?'auto':'smooth'})};
+$('sv').onclick=e=>{const l=e.target.closest('[data-ld]');if(l){st.pick={...st.saved[+l.dataset.ld].p};drawRes();showPicked();keep();$('top').scrollIntoView({behavior:reduce?'auto':'smooth'});return}
+ const d=e.target.closest('[data-sd]');if(d){st.saved.splice(+d.dataset.sd,1);drawSaved();keep()}};
+
+if(!st.rank.length){st.pick={t:0,n:4,a:3,m:1,s:0,l:1};roll()}
+all();
+}
+</script>
+</body>
+</html>
