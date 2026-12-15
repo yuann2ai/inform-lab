@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>정보 가치 조합기</title>
-<meta name="claude:search" content="정보의 가치를 참일 가능성, 새로움, 목적·행동에 미치는 영향, 때, 화자의 전달, 청자의 역량의 여섯 항목으로 나눠, 각 항목의 빽빽한 목록에서 하나씩 골라 조합하는 도구입니다. 슬롯머신처럼 무작위로 돌리거나 직접 골라서 가중 기하평균 점수를 보고, 항목별 가중치와 목록을 직접 고칠 수 있습니다. 형태 분석법(츠비키 상자) 같은 아이디어 조합표입니다.">
+<meta name="claude:search" content="정보의 가치를 참일 가능성, 새로움, 목적·행동에 미치는 영향, 때, 화자의 전달, 청자의 역량의 여섯 항목으로 나눠, 각 항목의 빽빽한 목록에서 하나씩 골라 조합하는 도구입니다. 슬롯머신처럼 무작위로 돌리거나 직접 골라서 가중 기하평균 점수를 보고, 항목별 가중치와 목록을 직접 고칠 수 있습니다. 형태 분석법(츠비키 상자) 같은 아이디어 조합표입니다. 조합마다 점수가 가장 닮은 실제 역사 사례(멘델, 제멜바이스, 타이타닉 등)를 보여 주고, 그 조합에 맞는 예시를 만들어 달라고 할 수도 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@800&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -89,6 +89,23 @@ td.s{font-weight:800;font-family:"Gothic A1",sans-serif;font-size:18px;width:3.5
 .empty{color:var(--mute);font-size:15px}
 .note{color:var(--mute);font-size:14px;margin-top:14px}
 
+
+#cases{background:var(--card)}
+.cg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.case{background:var(--bg);border-radius:12px;padding:16px;display:grid;gap:8px;align-content:start}
+.case h3{margin:0;font-size:18px;line-height:1.3}
+.case p{margin:0;font-size:15px}
+.case .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.case .top b{color:var(--c2)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--c1);color:#fff}
+.tag.fake{background:var(--mute)}
+.mini{display:grid;grid-template-columns:3em minmax(0,1fr) 2.4em;gap:3px 8px;font-size:13px;align-items:center;color:var(--mute)}
+.tr{position:relative;height:8px;border-radius:4px;background:var(--line)}
+.tr i{position:absolute;inset:0 auto 0 0;border-radius:4px}
+.tr b{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1px;background:var(--ink);border-radius:1px}
+.why{color:var(--mute);font-size:14px!important}
+#ai{margin-top:clamp(24px,4vw,40px)}
+@media(max-width:900px){.cg{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:980px){#reels .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){#top .grid,.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){#reels .grid{grid-template-columns:minmax(0,1fr)}.list{max-height:260px}}
@@ -118,6 +135,22 @@ td.s{font-weight:800;font-family:"Gothic A1",sans-serif;font-size:18px;width:3.5
   </div>
  </div>
 </header>
+
+
+<section id="cases" class="band">
+ <div class="wrap">
+  <h2>이 조합과 닮은 실제 사례</h2>
+  <p class="note" style="margin:0 0 14px">지금 조합의 여섯 점수와 가장 가까운 실제 사례 3개입니다. 막대는 사례의 점수, 검은 눈금은 지금 조합의 점수이고, 가중치가 큰 항목일수록 닮음을 따질 때 더 중요하게 봅니다. 사례의 점수는 대화 속 개념으로 매긴 추정값입니다.</p>
+  <div class="cg" id="cg"></div>
+  <div id="ai" hidden>
+   <h2>이 조합 그대로의 예시</h2>
+   <p class="note" style="margin:0 0 12px">Claude가 지금 고른 여섯 항목에 꼭 맞는 예시를 만듭니다. 실제 사례와 가상 장면을 구분해 표시하지만, 틀릴 수 있으니 실제 사례는 따로 확인하세요.</p>
+   <div class="acts"><button class="btn spin" id="gen" style="font-size:16px">예시 3개 만들기</button></div>
+   <p class="note" id="gs" aria-live="polite"></p>
+   <div class="cg" id="gx"></div>
+  </div>
+ </div>
+</section>
 
 <section id="reels" class="band">
  <div class="wrap">
@@ -214,6 +247,7 @@ function drawRes(){
  $('wk').textContent=lo&&lo.v<.5?`가장 크게 끌어내리는 항: ${lo.f.s} (${lo.v})`:'약한 고리가 없는 조합입니다.';
  for(const f of F)$('e-'+f.k).textContent=' ^'+st.w[f.k];
  for(const b of document.querySelectorAll('.it'))b.setAttribute('aria-pressed',st.pick[b.dataset.k]==b.dataset.i);
+ if($('cg'))drawCases();
 }
 function showPicked(){
  for(const f of F){const ul=$('l-'+f.k),b=ul.querySelector(`[data-i="${st.pick[f.k]}"]`);if(b){const li=b.parentElement;ul.scrollTop=li.offsetTop-ul.offsetTop-ul.clientHeight/2+li.clientHeight/2}}
@@ -233,6 +267,71 @@ function roll(){
 function drawSaved(){
  $('sv').innerHTML=st.saved.length?st.saved.map((x,i)=>`<li><button class="load" data-ld="${i}"><strong>${score(x.p)}</strong>${F.map(f=>esc(item(f.k,x.p[f.k])[0])).join(' · ')}</button><button class="del" data-sd="${i}" aria-label="저장한 조합 삭제">×</button></li>`).join(''):'<li class="empty">마음에 드는 조합을 저장해 두면 여기에 모입니다.</li>';
 }
+
+const C=[
+ {n:'멘델의 유전 법칙',y:'1866',d:'완두콩 실험으로 유전 법칙을 밝혔지만, 지방 학회지에 낯선 수학적 논문으로 실려 34년간 거의 무시됐다.',v:[.95,1,.6,.3,.25,.3]},
+ {n:'멘델 법칙의 재발견',y:'1900',d:'드브리스, 코렌스, 체르마크가 각자 같은 결론에 이르며 멘델의 논문을 다시 찾아냈다. 이번엔 학계가 준비돼 있었다.',v:[.95,.85,.6,.9,.7,.95]},
+ {n:'제멜바이스의 손 씻기',y:'1847',d:'염소 용액 손 씻기로 산모 사망률을 크게 낮췄지만, 이유를 설명할 이론이 없었고 동료들을 공격해 거부당했다.',v:[.9,.9,1,.3,.1,.2]},
+ {n:'리스터의 소독법',y:'1867',d:'파스퇴르의 세균설과 연결해 왜 효과가 있는지를 설명하고 결과를 발표해, 같은 생각이 이번엔 받아들여졌다.',v:[.9,.8,1,.9,.95,.8]},
+ {n:'플레밍의 페니실린 관찰',y:'1928',d:'곰팡이 주변에서 세균이 죽는 것을 알아봤지만, 정제해 약으로 만들지는 못했다.',v:[.9,1,1,.5,.45,.9]},
+ {n:'플로리와 체인의 페니실린 개발',y:'1940',d:'플레밍의 논문을 다시 읽고 치료제로 개발했고, 2차 세계대전의 수요가 대량 생산을 끌어냈다.',v:[.97,.7,1,1,.85,1]},
+ {n:'베게너의 대륙이동설',y:'1912',d:'대륙이 움직였다고 주장했지만 움직이는 원리를 설명하지 못해 수십 년간 조롱받았다.',v:[.7,1,.3,.3,.5,.3]},
+ {n:'판구조론의 확립',y:'1960년대',d:'해저 지각 연구 등 새 증거가 쌓이면서 대륙 이동이 판구조론으로 받아들여졌다.',v:[.95,.85,.4,.9,.8,.9]},
+ {n:'존 스노의 콜레라 지도',y:'1854',d:'런던 소호의 사망자를 지도에 찍어 브로드 가의 펌프를 원인으로 지목했고, 펌프 손잡이가 제거됐다.',v:[.9,.9,1,.95,.9,.6]},
+ {n:'나이팅게일의 장미 도표',y:'1858',d:'크림 전쟁 병사 대부분이 부상보다 위생 문제로 죽었다는 것을 한 장의 도표로 보여 줘 군 위생 개혁을 이끌었다.',v:[.9,.75,1,.85,1,.7]},
+ {n:'타이타닉의 빙산 경고',y:'1912',d:'근처 배가 빙산 경고를 보냈지만, 승객 전보를 처리하느라 바쁜 무선사가 말을 끊었고 경고는 제대로 전달되지 않았다.',v:[.9,.6,1,.95,.3,.15]},
+ {n:'챌린저호 O-링 경고',y:'1986',d:'기술자들이 추운 날씨의 O-링 위험을 경고했지만, 자료가 설득력 있게 정리되지 못했고 발사는 강행됐다.',v:[.85,.7,1,1,.35,.25]},
+ {n:'틸리 스미스의 쓰나미 경고',y:'2004',d:'지리 수업에서 쓰나미 전조를 배운 10살 소녀가 푸껫 해변에서 바닷물이 빠지는 것을 보고 경고해, 해변의 사람들이 대피했다.',v:[.95,.7,1,1,.85,.95]},
+ {n:'마셜의 헬리코박터',y:'1984',d:'위궤양의 원인이 세균이라는 주장이 무시되자 직접 균을 마셔 증명했고, 2005년 노벨상을 받았다.',v:[.9,1,.95,.6,.9,.3]},
+ {n:'코닥의 디지털카메라',y:'1975',d:'코닥 기술자가 초기 디지털카메라를 만들었지만, 필름 사업을 지키려던 회사는 이를 적극 밀지 않았다.',v:[.95,1,.9,.4,.5,.2]},
+ {n:'블록버스터의 넷플릭스 인수 거절',y:'2000',d:'5천만 달러에 넷플릭스를 살 기회를 거절했고, 10년 뒤 파산했다.',v:[.9,.7,1,.85,.55,.2]},
+ {n:'마이클 버리의 서브프라임 경고',y:'2005–2008',d:'주택담보대출 붕괴를 내다보고 크게 베팅했지만 투자자들의 거센 반발에 시달렸고, 금융위기로 옳았음이 드러났다.',v:[.9,.9,1,.65,.3,.3]},
+ {n:'웨이크필드의 백신-자폐 논문',y:'1998',d:'조작된 논문이 권위 있는 학술지에 실려 백신 불신을 퍼뜨렸고, 2010년 철회됐다.',v:[.05,.9,.95,.8,.8,.3]},
+ {n:'이란의 메탄올 코로나 루머',y:'2020',d:'독한 술이 코로나를 막는다는 소문에 공업용 메탄올을 마시고 수백 명이 숨졌다.',v:[.05,.85,1,.95,.6,.2]},
+ {n:'테라노스',y:'2003–2018',d:'피 몇 방울로 수백 가지 검사를 한다는 거짓 기술로 거액을 투자받았지만 사기로 드러났다.',v:[.1,1,.9,.9,.95,.3]},
+ {n:'"엄마 나 폰 고장났어" 메신저 피싱',y:'2020년대 한국',d:'가족을 사칭해 급하게 돈을 요구하는 문자. 급함과 가족이라는 나와의 연결을 동시에 건드린다.',v:[.05,.6,.9,1,.75,.3]},
+ {n:'긴급 재난 문자',y:'일상',d:'공식 기관이 위험 직전에 보내는 짧은 경고. 참, 영향, 때가 모두 높다.',v:[.95,.6,1,1,.7,.7]},
+ {n:'5060의 카카오톡 확산',y:'2010년대 한국',d:'손주 사진이라는 나와의 연결이 생기자, 기술에 닫혀 보이던 세대가 빠르게 받아들였다.',v:[1,.6,.85,.9,1,.55]},
+ {n:'아이폰 발표',y:'2007',d:'앞서 실패한 휴대 기기들의 개념을, 세상이 받아들일 준비가 된 때에 뛰어난 시연으로 내놓았다.',v:[.95,.85,.8,.95,1,.8]},
+ {n:'애플 뉴턴',y:'1993',d:'손 글씨를 알아보는 휴대 기기였지만 인식이 부정확하다고 조롱받았고, 시대를 너무 앞서 단종됐다.',v:[.6,.9,.5,.3,.6,.4]}
+];
+let gk='';
+function drawCases(){
+ const cur=F.map(f=>item(f.k,st.pick[f.k])[1]),W=F.map(f=>+st.w[f.k]||0),sw=W.reduce((a,b)=>a+b,0);
+ const r=C.map(c=>{let d=0;c.v.forEach((v,i)=>d+=(sw?W[i]:1)*(v-cur[i])**2);return{c,sim:Math.round((1-Math.sqrt(d/(sw||F.length)))*100)}}).sort((a,b)=>b.sim-a.sim).slice(0,3);
+ $('cg').innerHTML=r.map(({c,sim})=>`<article class="case"><div class="top"><span>${esc(c.y)}</span><b>닮은 정도 ${sim}%</b></div><h3>${esc(c.n)}</h3><p>${esc(c.d)}</p><div class="mini">${F.map((f,i)=>`<span>${esc(f.s)}</span><span class="tr"><i style="width:${c.v[i]*100}%;background:${f.c}"></i><b style="left:${cur[i]*100}%"></b></span><span>${c.v[i]}</span>`).join('')}</div></article>`).join('');
+ const k=JSON.stringify(F.map(f=>item(f.k,st.pick[f.k])[0]));
+ if(gk&&k!==gk){$('gx').innerHTML='';$('gs').textContent='';gk=''}
+}
+let smp=null;
+try{window.claude?.use?.('sample')?.then(x=>{if(x){smp=x;$('ai').hidden=false}}).catch(()=>{})}catch(e){}
+$('gen').onclick=async()=>{
+ if(!smp)return;
+ const b=$('gen'),lines=F.map(f=>{const x=item(f.k,st.pick[f.k]);return `- ${f.n}: ${x[0]} (점수 ${x[1]})`}).join('\n');
+ const key=JSON.stringify(F.map(f=>item(f.k,st.pick[f.k])[0]));
+ b.disabled=true;$('gs').textContent='예시를 만드는 중입니다…';$('gx').innerHTML='';
+ const prompt=`정보의 가치를 여섯 항목(참일 가능성, 나에게 새로운 정도, 목적·행동에 미치는 영향, 때에 맞음, 화자의 전달, 청자의 역량)으로 보는 틀이 있다. 각 항목은 0~1 점수를 갖는다. 아래 조합에 꼭 맞는 예시 3개를 한국어로 만들어라.
+
+${lines}
+
+조건:
+- 첫 두 개는 실제로 있었던 사건이나 널리 알려진 사회 현상으로 쓴다. 사실관계가 확실한 것만 쓰고, 확실한 실제 사례가 떠오르지 않으면 kind를 "가상"으로 하고 그럴듯한 장면을 만든다.
+- 세 번째는 평범한 사람이 일상에서 겪을 법한 가상 장면이다.
+- 점수가 낮은 항목은 실제로 낮게 드러나야 한다. 예를 들어 참일 가능성이 낮으면 거짓이거나 근거 없는 정보여야 한다.
+- 실존하는 일반인을 지어내거나 실존 인물의 일을 지어내지 않는다.
+
+JSON만 출력: {"examples":[{"title":"짧은 제목","kind":"실제" 또는 "가상","when":"연도나 시기, 가상이면 빈 문자열","story":"무슨 일이었는지 2~3문장","why":"여섯 항목이 어떻게 드러나는지 1~2문장"}]}`;
+ try{
+  const v=await smp.json(prompt,{modelTier:'default'});
+  const ex=Array.isArray(v?.examples)?v.examples.slice(0,3):[];
+  gk=key;
+  $('gx').innerHTML=ex.map(e=>{const real=e.kind==='실제';return `<article class="case"><div class="top"><span><span class="tag ${real?'':'fake'}">${real?'실제':'가상'}</span> ${esc(e.when||'')}</span></div><h3>${esc(e.title||'')}</h3><p>${esc(e.story||'')}</p><p class="why">${esc(e.why||'')}</p></article>`}).join('');
+  $('gs').textContent=ex.length?'':'예시를 받지 못했습니다. 다시 눌러 보세요.';
+ }catch(err){
+  if(err?.code==='not_granted'){$('ai').hidden=true}
+  else $('gs').textContent=err?.code==='rate_limited'?'요청이 많아 잠시 뒤에 다시 눌러 주세요.':'예시를 만들지 못했습니다. 다시 눌러 보세요.';
+ }finally{b.disabled=false}
+};
 function all(){drawPre();drawReels();drawRes();drawRank();drawSaved();showPicked()}
 
 $('spin').onclick=spin;
